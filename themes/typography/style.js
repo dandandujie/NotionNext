@@ -84,9 +84,42 @@ const Style = () => {
         margin-bottom: 0 !important;
       }
 
-      #container-wrapper .scroll-hidden {
-        -ms-overflow-style: none; /* IE and Edge */
-        scrollbar-width: none; /* Firefox */
+      /* 恢复清晰可拖拽的滚动条 */
+      #theme-typography .typography-scrollbar {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(46, 64, 91, 0.35) transparent;
+      }
+
+      #theme-typography .typography-scrollbar::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+
+      #theme-typography .typography-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      #theme-typography .typography-scrollbar::-webkit-scrollbar-thumb {
+        background-color: rgba(46, 64, 91, 0.32);
+        border-radius: 9999px;
+        border: 2px solid transparent;
+        background-clip: content-box;
+      }
+
+      #theme-typography .typography-scrollbar::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(46, 64, 91, 0.58);
+      }
+
+      .dark #theme-typography .typography-scrollbar {
+        scrollbar-color: rgba(209, 213, 219, 0.35) transparent;
+      }
+
+      .dark #theme-typography .typography-scrollbar::-webkit-scrollbar-thumb {
+        background-color: rgba(209, 213, 219, 0.32);
+      }
+
+      .dark #theme-typography .typography-scrollbar::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(209, 213, 219, 0.58);
       }
 
       ${themeConsoleStyle('typography', CONFIG)}

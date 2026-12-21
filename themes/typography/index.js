@@ -90,10 +90,10 @@ const LayoutBase = props => {
             </div>
           )} */}
           <div className='overflow-hidden md:mt-20 flex-1 '>
-            {/* 左侧内容区域 - 可滚动 */}
+            {/* 左侧内容区域 - 可滚动并保留拖拽滚动条 */}
             <div
               id='container-inner'
-              className='h-full w-full md:px-24 overflow-y-auto scroll-hidden relative'>
+              className='h-full w-full md:px-16 overflow-y-auto typography-scrollbar relative'>
               {/* 移动端导航 - 显示在顶部 */}
               <div className='md:hidden'>
                 <NavBar {...props} />

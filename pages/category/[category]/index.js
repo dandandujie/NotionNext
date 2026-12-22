@@ -67,9 +67,19 @@ export async function getStaticPaths() {
   const from = 'category-paths'
   const { categoryOptions } = await fetchGlobalAllData({ from })
   const categories = Array.isArray(categoryOptions) ? categoryOptions : []
+  const pathNames = new Set()
+  categories.forEach(category => {
+    const name = category?.name
+    if (!name) return
+    pathNames.add(name)
+    const parts = String(name).split(/\s*[·/]\s*/)
+    if (parts.length >= 2 && parts[0].trim()) {
+      pathNames.add(parts[0].trim())
+    }
+  })
   return {
-    paths: categories.map(category => ({
-      params: { category: category?.name }
+    paths: Array.from(pathNames).map(name => ({
+      params: { category: name }
     })),
     fallback: true
   }

@@ -340,34 +340,89 @@ const Layout404 = props => {
 }
 
 /**
- * 分类列表
+ * 分类列表（支持 "一级分类 · 二级子分类" 两级展示）
  * @param {*} props
  * @returns
  */
 const LayoutCategoryIndex = props => {
-  const { categoryOptions } = props
+  const { categoryOptions = [] } = props
+
+  const groups = []
+  const groupMap = new Map()
+  const standalone = []
+
+  categoryOptions.forEach(category => {
+    const rawName = String(category?.name || '').trim()
+    if (!rawName) return
+    const parts = rawName.split(/\s*[·/]\s*/)
+    if (parts.length >= 2) {
+      const parentName = parts[0].trim()
+      const childName = parts.slice(1).join(' · ').trim()
+      if (!groupMap.has(parentName)) {
+        const g = { name: parentName, total: 0, children: [] }
+        groupMap.set(parentName, g)
+        groups.push(g)
+      }
+      const g = groupMap.get(parentName)
+      g.total += Number(category.count || 0)
+      g.children.push({
+        fullName: rawName,
+        label: childName,
+        count: Number(category.count || 0)
+      })
+    } else {
+      standalone.push(category)
+    }
+  })
+
   return (
-    <>
-      <div id='category-list' className='px-5 duration-200 flex flex-wrap'>
-        {categoryOptions?.map(category => {
-          return (
+    <div id='category-list' className='px-5 py-2 space-y-8'>
+      {groups.map(group => (
+        <section
+          key={group.name}
+          className='border-b border-gray-100 dark:border-gray-800 pb-6 last:border-b-0'>
+          <div className='mb-3'>
+            <SmartLink
+              href={`/category/${encodeURIComponent(group.name)}`}
+              className='inline-flex items-baseline gap-2 text-lg font-semibold tracking-tight text-gray-900 dark:text-gray-100 hover:opacity-70 duration-200'>
+              <span>{group.name}</span>
+              <span className='text-xs font-normal text-gray-400 dark:text-gray-500'>
+                {group.total}
+              </span>
+            </SmartLink>
+          </div>
+          <div className='flex flex-wrap gap-2.5'>
+            {group.children.map(child => (
+              <SmartLink
+                key={child.fullName}
+                href={`/category/${encodeURIComponent(child.fullName)}`}
+                className='inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md border border-gray-200 dark:border-gray-700 text-sm text-gray-700 dark:text-gray-300 hover:border-gray-900 hover:text-black dark:hover:border-gray-300 dark:hover:text-white duration-200'>
+                <span>{child.label}</span>
+                <span className='text-xs text-gray-400 dark:text-gray-500'>
+                  {child.count}
+                </span>
+              </SmartLink>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      {standalone.length > 0 && (
+        <div className='flex flex-wrap gap-2.5'>
+          {standalone.map(category => (
             <SmartLink
               key={category.name}
-              href={`/category/${category.name}`}
-              passHref
-              legacyBehavior>
-              <div
-                className={
-                  'hover:text-black dark:hover:text-white dark:text-gray-300 dark:hover:bg-gray-600 px-5 cursor-pointer py-2 hover:bg-gray-100'
-                }>
-                <i className='mr-4 fas fa-folder' />
-                {category.name}({category.count})
-              </div>
+              href={`/category/${encodeURIComponent(category.name)}`}
+              className='inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md border border-gray-200 dark:border-gray-700 text-sm text-gray-700 dark:text-gray-300 hover:border-gray-900 hover:text-black dark:hover:border-gray-300 dark:hover:text-white duration-200'>
+              <span>{category.name}</span>
+              <span className='text-xs text-gray-400 dark:text-gray-500'>
+                {category.count}
+              </span>
             </SmartLink>
-          )
-        })}
-      </div>
-    </>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -377,28 +432,21 @@ const LayoutCategoryIndex = props => {
  * @returns
  */
 const LayoutTagIndex = props => {
-  const { tagOptions } = props
+  const { tagOptions = [] } = props
   return (
-    <>
-      <div id='tags-list' className='px-5 duration-200 flex flex-wrap'>
-        {tagOptions.map(tag => {
-          return (
-            <div key={tag.name} className='p-2'>
-              <SmartLink
-                key={tag}
-                href={`/tag/${encodeURIComponent(tag.name)}`}
-                passHref
-                className={`cursor-pointer inline-block rounded hover:bg-gray-500 hover:text-white duration-200  mr-2 py-1 px-2 text-xs whitespace-nowrap dark:hover:text-white text-gray-600 hover:shadow-xl dark:border-gray-400 notion-${tag.color}_background dark:bg-gray-800`}>
-                <div className='font-light dark:text-gray-400'>
-                  <i className='mr-1 fas fa-tag' />{' '}
-                  {tag.name + (tag.count ? `(${tag.count})` : '')}{' '}
-                </div>
-              </SmartLink>
-            </div>
-          )
-        })}
-      </div>
-    </>
+    <div id='tags-list' className='px-5 py-2 flex flex-wrap gap-2.5'>
+      {tagOptions.map(tag => (
+        <SmartLink
+          key={tag.name}
+          href={`/tag/${encodeURIComponent(tag.name)}`}
+          className='inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-gray-200 dark:border-gray-700 text-xs text-gray-700 dark:text-gray-300 hover:border-gray-900 hover:text-black dark:hover:border-gray-300 dark:hover:text-white duration-200'>
+          <span># {tag.name}</span>
+          {tag.count ? (
+            <span className='text-gray-400 dark:text-gray-500'>{tag.count}</span>
+          ) : null}
+        </SmartLink>
+      ))}
+    </div>
   )
 }
 

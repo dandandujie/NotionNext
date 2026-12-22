@@ -29,26 +29,73 @@ export default function BlogListPage(props) {
 
   const [searchQuery, setSearchQuery] = useState('')
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const [selectedCategories, setSelectedCategories] = useState([])
+  const [selectedParents, setSelectedParents] = useState([])
+  const [selectedSubCategories, setSelectedSubCategories] = useState([])
   const [selectedTags, setSelectedTags] = useState([])
 
-  // 从当前文章列表动态聚合分类与标签（带数量统计）
-  const { categoryList, tagList } = useMemo(() => {
-    const catMap = new Map()
+  // 拆解 "一级分类 · 二级子分类"
+  const parseCategory = raw => {
+    const str = String(raw || '').trim()
+    if (!str) return { parent: '', child: '', full: '' }
+    const parts = str.split(/\s*[·/]\s*/)
+    if (parts.length >= 2) {
+      return {
+        parent: parts[0].trim(),
+        child: parts.slice(1).join(' · ').trim(),
+        full: str
+      }
+    }
+    return { parent: str, child: '', full: str }
+  }
+
+  // 从当前文章列表动态聚合：一级分类、二级子分类、标签（带数量统计）
+  const { parentList, subCategoryList, tagList } = useMemo(() => {
+    const parentMap = new Map()
+    const subMap = new Map() // full -> { parent, child, full, count }
     const tagMap = new Map()
     ;(posts || []).forEach(p => {
-      if (p?.category) {
-        catMap.set(p.category, (catMap.get(p.category) || 0) + 1)
+      const { parent, child, full } = parseCategory(p?.category)
+      if (parent) {
+        parentMap.set(parent, (parentMap.get(parent) || 0) + 1)
+      }
+      if (child) {
+        const prev = subMap.get(full)
+        if (prev) {
+          prev.count += 1
+        } else {
+          subMap.set(full, { parent, child, full, count: 1 })
+        }
       }
       ;(p?.tags || []).forEach(t => {
         if (t) tagMap.set(t, (tagMap.get(t) || 0) + 1)
       })
     })
     return {
-      categoryList: Array.from(catMap.entries()).sort((a, b) => b[1] - a[1]),
+      parentList: Array.from(parentMap.entries()).sort((a, b) => b[1] - a[1]),
+      subCategoryList: Array.from(subMap.values()).sort((a, b) => b.count - a.count),
       tagList: Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1])
     }
   }, [posts])
+
+  // 若已选一级分类，则子分类列表自动联动收敛到对应大类下
+  const visibleSubCategories = useMemo(() => {
+    if (selectedParents.length === 0) return subCategoryList
+    return subCategoryList.filter(item => selectedParents.includes(item.parent))
+  }, [subCategoryList, selectedParents])
+
+  const toggleParent = parentName => {
+    setSelectedParents(prev => {
+      const next = prev.includes(parentName)
+        ? prev.filter(item => item !== parentName)
+        : [...prev, parentName]
+      if (next.length > 0) {
+        setSelectedSubCategories(subs =>
+          subs.filter(full => next.includes(parseCategory(full).parent))
+        )
+      }
+      return next
+    })
+  }
 
   const toggleItem = (list, setter, value) => {
     setter(prev =>
@@ -58,17 +105,22 @@ export default function BlogListPage(props) {
 
   const clearAllFilters = () => {
     setSearchQuery('')
-    setSelectedCategories([])
+    setSelectedParents([])
+    setSelectedSubCategories([])
     setSelectedTags([])
   }
 
-  // 实时多条件过滤：分类内 OR，标签内 OR，分类 ∩ 标签 ∩ 搜索词 AND
+  // 实时多条件过滤：分类内 OR ∩ 子分类内 OR ∩ 标签内 OR ∩ 搜索词 AND
   const filteredPosts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
     return (posts || []).filter(p => {
+      const { parent, full } = parseCategory(p?.category)
+      if (selectedParents.length > 0 && !selectedParents.includes(parent)) {
+        return false
+      }
       if (
-        selectedCategories.length > 0 &&
-        !selectedCategories.includes(p?.category)
+        selectedSubCategories.length > 0 &&
+        !selectedSubCategories.includes(full)
       ) {
         return false
       }
@@ -90,9 +142,10 @@ export default function BlogListPage(props) {
       }
       return true
     })
-  }, [posts, searchQuery, selectedCategories, selectedTags])
+  }, [posts, searchQuery, selectedParents, selectedSubCategories, selectedTags])
 
-  const activeFilterCount = selectedCategories.length + selectedTags.length
+  const activeFilterCount =
+    selectedParents.length + selectedSubCategories.length + selectedTags.length
   const hasAnyActive = activeFilterCount > 0 || searchQuery.trim().length > 0
 
   const showPrev = POST_LIST_STYLE === 'page' && currentPage > 1
@@ -115,7 +168,7 @@ export default function BlogListPage(props) {
               type='text'
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder='搜索文章标题、摘要、分类或标签...'
+              placeholder='搜索文章标题、摘要、分类、子分类或标签...'
               aria-label='搜索文章'
               className='w-full pl-9 pr-8 py-2 text-sm rounded-lg border border-gray-300/80 dark:border-gray-600 bg-white/85 dark:bg-[#2c2b2b] text-[var(--primary-color)] dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:border-[var(--primary-color)] dark:focus:border-gray-300 transition-colors'
             />
@@ -155,35 +208,33 @@ export default function BlogListPage(props) {
           </button>
         </div>
 
-        {/* 抽屉式向下展开筛选面板 */}
+        {/* 抽屉式向下展开筛选面板：分类 / 子分类 / 标签 三个独立部分 */}
         <div
           className={`transition-all duration-300 ease-in-out overflow-hidden ${
-            drawerOpen ? 'max-h-[520px] opacity-100 mt-3' : 'max-h-0 opacity-0 mt-0'
+            drawerOpen ? 'max-h-[680px] opacity-100 mt-3' : 'max-h-0 opacity-0 mt-0'
           }`}>
-          <div className='p-4 rounded-lg border border-gray-200/90 dark:border-gray-700 bg-white/95 dark:bg-[#2b2a2a] shadow-sm space-y-3.5'>
-            {/* 分类筛选（多选） */}
-            {categoryList.length > 0 && (
+          <div className='p-4 rounded-lg border border-gray-200/90 dark:border-gray-700 bg-white/95 dark:bg-[#2b2a2a] shadow-sm space-y-4'>
+            {/* 1. 一级分类筛选（多选） */}
+            {parentList.length > 0 && (
               <div>
                 <div className='text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-1.5'>
                   <i className='fa-regular fa-folder' />
                   <span>分类（可多选）</span>
                 </div>
                 <div className='flex flex-wrap gap-2'>
-                  {categoryList.map(([cat, count]) => {
-                    const active = selectedCategories.includes(cat)
+                  {parentList.map(([parent, count]) => {
+                    const active = selectedParents.includes(parent)
                     return (
                       <button
-                        key={cat}
+                        key={parent}
                         type='button'
-                        onClick={() =>
-                          toggleItem(selectedCategories, setSelectedCategories, cat)
-                        }
+                        onClick={() => toggleParent(parent)}
                         className={`px-3 py-1 text-xs rounded-full border transition-all duration-150 cursor-pointer ${
                           active
                             ? 'bg-[var(--primary-color)] text-white border-[var(--primary-color)] dark:bg-gray-100 dark:text-[#232222] dark:border-gray-100 font-medium'
                             : 'bg-transparent text-[var(--primary-color)] dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:border-[var(--primary-color)]'
                         }`}>
-                        {cat}
+                        {parent}
                         <span className='ml-1 opacity-70'>({count})</span>
                       </button>
                     )
@@ -192,7 +243,42 @@ export default function BlogListPage(props) {
               </div>
             )}
 
-            {/* 标签筛选（多选） */}
+            {/* 2. 二级子分类筛选（多选，随一级分类联动） */}
+            {visibleSubCategories.length > 0 && (
+              <div>
+                <div className='text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-1.5'>
+                  <i className='fa-regular fa-folder-open' />
+                  <span>子分类（可多选）</span>
+                </div>
+                <div className='flex flex-wrap gap-2'>
+                  {visibleSubCategories.map(item => {
+                    const active = selectedSubCategories.includes(item.full)
+                    return (
+                      <button
+                        key={item.full}
+                        type='button'
+                        onClick={() =>
+                          toggleItem(
+                            selectedSubCategories,
+                            setSelectedSubCategories,
+                            item.full
+                          )
+                        }
+                        className={`px-3 py-1 text-xs rounded-lg border transition-all duration-150 cursor-pointer ${
+                          active
+                            ? 'bg-gray-800 text-white border-gray-800 dark:bg-gray-200 dark:text-[#232222] dark:border-gray-200 font-medium'
+                            : 'bg-gray-50/80 dark:bg-[#242323] text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600 hover:border-gray-500'
+                        }`}>
+                        {item.child}
+                        <span className='ml-1 opacity-65'>({item.count})</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 3. 标签筛选（多选） */}
             {tagList.length > 0 && (
               <div>
                 <div className='text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-1.5'>
@@ -242,15 +328,24 @@ export default function BlogListPage(props) {
         {!drawerOpen && hasAnyActive && (
           <div className='mt-2.5 flex flex-wrap items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400'>
             <span>已筛选（{filteredPosts.length} 篇）：</span>
-            {selectedCategories.map(cat => (
+            {selectedParents.map(parent => (
               <button
-                key={`cat-${cat}`}
+                key={`parent-${parent}`}
+                type='button'
+                onClick={() => toggleParent(parent)}
+                className='inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--primary-color)]/15 text-[var(--primary-color)] dark:bg-gray-700 dark:text-gray-200 cursor-pointer'>
+                {parent} <i className='fas fa-times text-[10px]' />
+              </button>
+            ))}
+            {selectedSubCategories.map(full => (
+              <button
+                key={`sub-${full}`}
                 type='button'
                 onClick={() =>
-                  toggleItem(selectedCategories, setSelectedCategories, cat)
+                  toggleItem(selectedSubCategories, setSelectedSubCategories, full)
                 }
-                className='inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--primary-color)]/15 text-[var(--primary-color)] dark:bg-gray-700 dark:text-gray-200 cursor-pointer'>
-                {cat} <i className='fas fa-times text-[10px]' />
+                className='inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-gray-200/80 text-gray-700 dark:bg-gray-700 dark:text-gray-200 cursor-pointer'>
+                {parseCategory(full).child} <i className='fas fa-times text-[10px]' />
               </button>
             ))}
             {selectedTags.map(tag => (

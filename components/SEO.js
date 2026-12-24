@@ -236,10 +236,14 @@ const SEO = props => {
       <meta name='author' content={AUTHOR} />
       <meta name='generator' content='NotionNext' />
 
-      {/* 语言和地区 */}
+      {/* 语言和地区（不硬编码单一地区，面向全球中文搜索流量） */}
       <meta httpEquiv='content-language' content={language} />
-      <meta name='geo.region' content={siteConfig('GEO_REGION', 'CN')} />
-      <meta name='geo.country' content={siteConfig('GEO_COUNTRY', 'CN')} />
+      {siteConfig('GEO_REGION', '') && (
+        <meta name='geo.region' content={siteConfig('GEO_REGION', '')} />
+      )}
+      {siteConfig('GEO_COUNTRY', '') && (
+        <meta name='geo.country' content={siteConfig('GEO_COUNTRY', '')} />
+      )}
       {/* Open Graph 元数据 */}
       <meta property='og:locale' content={lang} />
       <meta property='og:title' content={title} />
@@ -364,16 +368,21 @@ export const generateStructuredData = (
       : siteMode === 'starter'
         ? '3 分钟推演一人公司 MVP 商业闭环与三级定价，严选交付 Tangly OS 商业官网套件、深度 SEO/GEO 体检包与 1v1 架构诊断。'
         : siteInfo?.description
+  const authorEntity = {
+    '@type': 'Person',
+    name: author,
+    url: createSiteUrl(siteUrl, 'about'),
+    sameAs: ['https://github.com/dandandujie']
+  }
+
   const baseData = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: brandTitle,
     description: brandDescription,
     url: siteUrl,
-    author: {
-      '@type': 'Person',
-      name: author
-    },
+    inLanguage: 'zh-CN',
+    author: authorEntity,
     publisher: {
       '@type': 'Organization',
       name: brandTitle,
@@ -384,35 +393,64 @@ export const generateStructuredData = (
     }
   }
 
-  // 如果是文章页面，添加文章结构化数据
+  // 如果是文章页面，输出 BlogPosting + BreadcrumbList 组合结构化数据
   if (meta?.type === 'Post') {
+    const breadcrumbItems = [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: brandTitle || '首页',
+        item: siteUrl
+      }
+    ]
+    if (meta.category) {
+      breadcrumbItems.push({
+        '@type': 'ListItem',
+        position: 2,
+        name: meta.category,
+        item: createSiteUrl(siteUrl, `category/${encodeURIComponent(meta.category)}`)
+      })
+    }
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: breadcrumbItems.length + 1,
+      name: meta.title,
+      item: url
+    })
+
     return {
       '@context': 'https://schema.org',
-      '@type': 'BlogPosting',
-      headline: meta.title,
-      description: meta.description,
-      image: image,
-      url: url,
-      datePublished: meta.publishTime,
-      dateModified: meta.modifiedTime || meta.publishTime,
-      author: {
-        '@type': 'Person',
-        name: author
-      },
-      publisher: {
-        '@type': 'Organization',
-        name: siteInfo?.title,
-        logo: {
-          '@type': 'ImageObject',
-          url: getAbsoluteImageUrl(siteInfo?.icon, siteUrl)
+      '@graph': [
+        {
+          '@type': 'BlogPosting',
+          headline: meta.title,
+          description: meta.description,
+          image: image,
+          url: url,
+          inLanguage: 'zh-CN',
+          datePublished: meta.publishTime,
+          dateModified: meta.modifiedTime || meta.publishTime,
+          author: authorEntity,
+          publisher: {
+            '@type': 'Organization',
+            name: siteInfo?.title,
+            logo: {
+              '@type': 'ImageObject',
+              url: getAbsoluteImageUrl(siteInfo?.icon, siteUrl)
+            }
+          },
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': url
+          },
+          keywords: meta.tags?.join(', '),
+          articleSection: meta.category
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: breadcrumbItems
         }
-      },
-      mainEntityOfPage: {
-        '@type': 'WebPage',
-        '@id': url
-      },
-      keywords: meta.tags?.join(', '),
-      articleSection: meta.category
+      ]
     }
   }
 

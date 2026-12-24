@@ -1,0 +1,13 @@
+# *
+User-agent: *
+Allow: /
+Disallow: /*?theme=*
+Disallow: /api/
+Disallow: /search
+Disallow: /search/
+
+# Host
+Host: https://nn.yiming430.xyz
+
+# Sitemaps
+Sitemap: https://nn.yiming430.xyz/sitemap.xml

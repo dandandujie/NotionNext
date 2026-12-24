@@ -53,7 +53,7 @@ function generateLocalesSitemap(link, allPages, locale) {
       loc: buildSitemapLoc({ baseUrl: normalizedLink, locale: normalizedLocale }),
       lastmod: dateNow,
       changefreq: 'daily',
-      priority: '0.7'
+      priority: '1.0'
     },
     {
       loc: buildSitemapLoc({
@@ -62,8 +62,8 @@ function generateLocalesSitemap(link, allPages, locale) {
         slug: 'archive'
       }),
       lastmod: dateNow,
-      changefreq: 'daily',
-      priority: '0.7'
+      changefreq: 'weekly',
+      priority: '0.5'
     },
     {
       loc: buildSitemapLoc({
@@ -72,28 +72,8 @@ function generateLocalesSitemap(link, allPages, locale) {
         slug: 'category'
       }),
       lastmod: dateNow,
-      changefreq: 'daily',
-      priority: '0.7'
-    },
-    {
-      loc: buildSitemapLoc({
-        baseUrl: normalizedLink,
-        locale: normalizedLocale,
-        slug: 'rss/feed.xml'
-      }),
-      lastmod: dateNow,
-      changefreq: 'daily',
-      priority: '0.7'
-    },
-    {
-      loc: buildSitemapLoc({
-        baseUrl: normalizedLink,
-        locale: normalizedLocale,
-        slug: 'search'
-      }),
-      lastmod: dateNow,
-      changefreq: 'daily',
-      priority: '0.7'
+      changefreq: 'weekly',
+      priority: '0.5'
     },
     {
       loc: buildSitemapLoc({
@@ -102,14 +82,16 @@ function generateLocalesSitemap(link, allPages, locale) {
         slug: 'tag'
       }),
       lastmod: dateNow,
-      changefreq: 'daily',
-      priority: '0.7'
+      changefreq: 'weekly',
+      priority: '0.5'
     }
   ].filter(field => Boolean(field?.loc))
 
   const postFields =
     allPages
       ?.filter(p => p.status === BLOG.NOTION_PROPERTY_NAME.status_publish)
+      // 仅收录正文文章和独立页面，排除菜单、公告、配置等非内容节点
+      ?.filter(p => !p.type || p.type === 'Post' || p.type === 'Page')
       // 过滤掉外部链接(http开头)和锚点链接(#开头)
       ?.filter(p => p.slug && !p.slug.startsWith('http') && !p.slug.startsWith('#'))
       ?.map(post => {
@@ -120,11 +102,12 @@ function generateLocalesSitemap(link, allPages, locale) {
         })
         if (!loc) return null
 
+        const isArticle = post?.type === 'Post'
         return {
           loc,
-          lastmod: toSitemapDateString(post?.publishDay, dateNow),
-          changefreq: 'daily',
-          priority: '0.7'
+          lastmod: toSitemapDateString(post?.lastEditedDay || post?.publishDay, dateNow),
+          changefreq: isArticle ? 'weekly' : 'monthly',
+          priority: isArticle ? '0.8' : '0.5'
         }
       })
       ?.filter(Boolean) ?? []

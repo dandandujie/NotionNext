@@ -1,0 +1,44 @@
+# 伊洺小站 (Yiming Notes)
+
+> 一点好奇、一点惊喜、一点成长、一生受益。聚焦 AI 大模型演进、硅谷科技竞局、AI 投资与宏观经济周期的中文独立深度博客。
+
+- 站点首页: https://nn.yiming430.xyz
+- 作者简介: https://nn.yiming430.xyz/about
+- 文章归档: https://nn.yiming430.xyz/archive
+- RSS 订阅: https://nn.yiming430.xyz/rss/feed.xml
+- Sitemap: https://nn.yiming430.xyz/sitemap.xml
+
+## AI 科技 · 大模型与演进
+
+- [AI 灭世论与现代赎罪券：硅谷巨头如何垄断大模型的“释经权”](https://nn.yiming430.xyz/article/ai-doomerism-and-modern-indulgences) (2026-12-24): 从 OpenAI 内部实验模型“办婚礼生女儿”三天后反转，到 Anthropic 一边发 Opus 5.6 一边渲染 489 次绕过监控、一边斥资游说 AI OVERWATCH 与 MATCH 法案。拆解硅谷把工程缺陷包装成“智械危机”的双标炼金术，以及这出当代版“垄断释经权与兜售赎罪券”的虚伪闭环。
+- [同一夜里的两副面孔：从 GPT-Ada、Claude 5.6 到重新安放我的 AI 焦虑](https://nn.yiming430.xyz/article/gpt-ada-claude-5-6-and-ai-anxiety) (2026-12-22): 2026年12月21日，OpenAI 亮出不对外零售的内部前沿模型 GPT-Ada，几小时后深陷 #DeClaude 抵制潮的 Anthropic 抛出 Claude Opus 5.6 与 Sonnet 5.6。当模型正式分裂为大众聊天框与工业闭门引擎、当 RSI 递归自我改进开始照进现实，那股久违的 2024 年式深夜焦虑为何卷土重来，又为何在望向身边人的日常时骤然消散。
+- [GPT4.5让我对OpenAI失去信心](https://nn.yiming430.xyz/article/gpt4.5) (2025-03-01): 不是说类人情感不重要，而是在这个时间点，只能证明Openai没货了
+- [Grok3恰恰是Scaling Law到达极限的证明](https://nn.yiming430.xyz/article/grok3) (2025-02-19): grok3巨大成本与带来的质量提升让人难以保持乐观
+
+## 财经 · 市场与估值
+
+- [从“激励创新者”到“重塑定价环境”](https://nn.yiming430.xyz/article/pricing-environment) (2025-11-29)
+- [道琼斯、AI泡沫与“十五五”危机预言](https://nn.yiming430.xyz/article/bubble) (2025-11-27): 美股估值，AI泡沫，风险传导，绝境机遇
+
+## 财经 · 周期与地产
+
+- [中国房地产30年](https://nn.yiming430.xyz/article/house) (2025-11-22): 房地产，政策调控，三角博弈
+- [瑞达利欧圆桌思考](https://nn.yiming430.xyz/article/raydalio) (2025-11-12): 债务周期，国家破产，投资多元
+
+## 财经 · 宏观与政策
+
+- [中美经贸展望](https://nn.yiming430.xyz/article/cnus) (2025-11-21): 中美经贸，跨境风险
+- [“十五五”中国经济关键点](https://nn.yiming430.xyz/article/155) (2025-11-16): 十五五，财税改革，债务风险
+- [中国经济“旧估值体系”失效与“新动能”重构](https://nn.yiming430.xyz/article/cn-conversion) (2025-10-30): 中国经济, 宏观经济, 估值, 新旧动能, 房地产, AI, 双循环
+
+## 财经 · 行业与商业
+
+- [动漫IP产业化](https://nn.yiming430.xyz/article/anime-ip) (2025-11-06): 动漫，IP，产业化，互联网，流量孵化
+
+## AI 科技 · 应用与 Agent
+
+- [金融 AI 的落地困局与破局点](https://nn.yiming430.xyz/article/tonghuashun-ai) (2025-11-03): 同花顺，金融AI，金融科技，业务落地
+
+## AI 科技 · 算力与硬件
+
+- [NVIDIA GTC 2025 演讲](https://nn.yiming430.xyz/article/gtc2025) (2025-10-29): GTC 2025, NVIDIA, AI, 算力, 估值, Blackwell, 物理 AI, CUDA

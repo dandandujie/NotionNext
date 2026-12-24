@@ -245,7 +245,7 @@ const nextConfig = {
     // 图片加载器优化
     loader: 'default',
     // 图片缓存优化
-    minimumCacheTTL: 60 * 60 * 24 * 7, // 7天
+    minimumCacheTTL: 60 * 60 * 24 * 30, // 30天
     // 危险的允许SVG
     dangerouslyAllowSVG: true,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;"
@@ -359,6 +359,15 @@ const nextConfig = {
       return [
         {
           source: '/vendor/fontawesome/:path*',
+          headers: [
+            {
+              key: 'Cache-Control',
+              value: 'public, max-age=31536000, immutable'
+            }
+          ]
+        },
+        {
+          source: '/images/:path*',
           headers: [
             {
               key: 'Cache-Control',

@@ -35,10 +35,10 @@ export const getServerSideProps = async ctx => {
 
   fields = getUniqueFields(fields)
 
-  // 缓存
+  // 边缘缓存 24 小时 + 7 天后台静默刷新，避免 Googlebot 撞上 5 秒以上的 Notion 冷启动超时
   ctx.res.setHeader(
     'Cache-Control',
-    'public, max-age=3600, stale-while-revalidate=59'
+    'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800'
   )
   return getServerSideSitemap(ctx, fields)
 }
